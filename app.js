@@ -492,7 +492,7 @@ function page(id) {
     ${l.length ? `<h2>Dans ta routine</h2><ul class="rows-g in">${l.map(g => `<li class="row plainrow"><button class="main" data-a="info" data-id="${g.id}"><span class="th">${obj(g.i)}</span><span><b>${esc(g.t)}</b><span>${C.cartes.find(c => c.id === g.c).t}</span></span>${NEXT}</button></li>`).join('')}</ul>` : ''}
     ${p.html}<p class="soft gap">${esc(C.avis)}</p></div>`;
 }
-const PRIO = [['1', 'À acheter maintenant', 'Les indispensables.'], ['2', 'Plus tard ou si besoin', ''], ['Avis', "Après l'avis d'un professionnel", 'Demande au médecin, au pharmacien ou au podologue.']];
+const PRIO = [['1', 'À acheter maintenant', 'Les indispensables.'], ['2', 'Plus tard ou si besoin', ''], ['Avis', "Après l'avis d'un professionnel", "Demande avant d'acheter."]];
 function achats() {
   const all = allBuy(), n = all.filter(bought).length;
   app.innerHTML = `${top('Achats', 'guide')}<section class="sec tight"><p class="huge">${n} sur ${all.length}</p><p class="soft">achetés. Un produit est vide ? Décoche-le : il revient dans la liste.</p></section>
