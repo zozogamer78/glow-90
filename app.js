@@ -188,8 +188,8 @@ function row(g, d, now) {
   const link = g.k === 'photos' ? `${monthPhotos(L.month(d)).length} sur ${C.vues.length}` : g.k === 'bilan' ? `${notesDone(L.month(d))} sur ${C.notes.length}` : '';
   const right = link ? `<em>${link}</em>${NEXT}` : num && ok ? `<strong>${fmt(v)}<small> ${esc(g.u)}</small></strong>` : `<i class="tick">${num ? PEN : CHECK}</i>`;
   return `<li class="row ${ok ? 'ok' : g.opt ? 'opt' : now ? 'now' : ''} ${just === g.id ? 'pop' : ''}" data-id="${g.id}">
-    <button class="th" data-a="info" data-id="${g.id}" aria-label="En savoir plus : ${esc(g.t)}">${obj(g.i)}</button>
-    <button class="main" data-a="${link ? 'go' : num ? 'num' : 'tick'}" data-h="${g.k || ''}" data-id="${g.id}" ${link || num ? '' : `aria-pressed="${ok}"`}><span><b>${esc(g.t)}</b>${sub ? `<span>${esc(sub)}</span>` : ''}</span>${right}</button>
+    <button class="main" data-a="info" data-id="${g.id}" aria-haspopup="dialog"><span class="th">${obj(g.i)}</span><span><b>${esc(g.t)}</b>${sub ? `<span>${esc(sub)}</span>` : ''}</span></button>
+    <button class="ctl" data-a="${link ? 'go' : num ? 'num' : 'tick'}" data-h="${g.k || ''}" data-id="${g.id}" aria-label="${link ? 'Ouvrir' : num ? 'Noter' : 'Cocher'} : ${esc(g.t)}" ${link || num ? '' : `aria-pressed="${ok}"`}>${right}</button>
     ${open === g.id ? stepper(g, d) : ''}</li>`;
 }
 function stepper(g, d) {
@@ -238,7 +238,7 @@ function home() {
   <div id="deck">${C.cartes.map(c => `<article class="poster ${cardState(c.id, d)}" data-c="${c.id}"><div class="ph">${c.art}</div><div class="pan">${posterIn(c, d)}</div></article>`).join('')}</div>
   <div class="dots">${C.cartes.map(c => `<button data-a="see" data-c="${c.id}">${c.t}</button>`).join('')}</div>
   ${meet.map(x => `<a class="alert o" href="#rdv">Rendez-vous aujourd'hui : ${esc(x.t)}<span>${esc(x.why)}</span></a>`).join('')}
-  <ul class="rows-g" id="list"></ul>
+  ${n <= 7 ? '<p class="tip">Touche une étape pour voir comment faire. Touche la case pour cocher.</p>' : ''}<ul class="rows-g" id="list"></ul>
   <section class="sec"><h2 class="big">${sk ? `${s(sk, 'jour')} de suite` : 'Ta semaine'}</h2><p class="soft">Une journée est tenue quand 80 % des gestes sont cochés.</p><div id="week">${week(d)}</div></section>
   ${d === t ? reminders() : ''}<div id="cloud" data-home="1"></div>`;
   paintCloud(); see(at, 'instant'); showList(); follow();
@@ -315,14 +315,20 @@ for (const e of ['pointerup', 'pointercancel', 'blur']) addEventListener(e, letG
 document.addEventListener('contextmenu', ev => { if (ev.target.closest('[data-step]')) ev.preventDefault(); });
 
 // ---------- Un geste en détail : comment faire, jours, pause ----------
+// Explication d'un geste (g.x) : q quand, c étapes, n quantité et temps, s à quoi ça sert, e erreur à éviter
+const PARTS = [['q', 'Quand'], ['c', 'Comment faire'], ['n', 'Quantité et temps'], ['s', 'À quoi ça sert'], ['e', "L'erreur à éviter"]];
+const explain = x => `<div class="expl">${PARTS.filter(([k]) => x[k]?.length).map(([k, t]) => `<section class="x-${k}"><h3>${t}</h3>${k === 'c' ? `<ol>${x.c.map(l => `<li>${esc(l)}</li>`).join('')}</ol>` : `<p>${esc(x[k])}</p>`}</section>`).join('')}</div>`;
 function info(id) {
   const g = G(id), d = shownDay() < C.debut ? C.debut : shownDay(), cfg = L.setting(rule(id), d), off = cfg.off ?? !!g.off, days = cfg.d ?? g.d, p = C.pages.find(p => p.id === g.s), sub = L.variant(g, Math.max(1, no(d)));
-  dlg.innerHTML = `<div class="geste">${obj(g.i)}</div><h2>${esc(g.t)}</h2>${sub ? `<p class="lead">${esc(sub)}</p>` : ''}${g.h ? `<p class="soft">${esc(g.h)}</p>` : ''}
+  const day = shownDay(), can = $('#list') && day <= L.today() && due(g, day), ok = can && done(g, day);
+  const mark = !can ? '' : g.k === 'num' ? `<button class="go" data-a="see-num" data-id="${id}">Noter</button>` : g.k ? `<button class="go" data-a="go" data-h="${g.k}">Ouvrir</button>` : `<button class="go" data-a="see-tick" data-id="${id}">${ok ? 'Décocher' : "C'est fait"}</button>`;
+  dlg.innerHTML = `<div class="geste">${obj(g.i)}</div><h2>${esc(g.t)}</h2>${sub ? `<p class="lead">${esc(sub)}</p>` : ''}${g.x ? explain(g.x) : g.h ? `<p class="soft">${esc(g.h)}</p>` : ''}
     ${g.from && no(d) < g.from ? `<p class="soft">Commence au jour ${g.from}, le ${dateTxt(L.add(C.debut, g.from - 1))}.</p>` : ''}
     ${DAILY.includes(g.c) && !off && !g.opt ? `<fieldset><legend>Jours</legend><div class="days">${DAYL.map((x, i) => `<button data-a="rule-d" data-id="${id}" data-n="${i + 1}" aria-pressed="${!days || days.includes(i + 1)}" aria-label="${DAYN[i]}">${x}</button>`).join('')}</div></fieldset>` : ''}
-    <div class="btns">${p ? `<button class="go" data-a="go" data-h="g-${p.id}">Lire la page ${esc(p.t)}</button>` : `<button class="go" data-a="go" data-h="${g.s}">Voir mes achats</button>`}
-    <button data-a="rule-off" data-id="${id}" data-v="${off ? '' : 1}">${off ? 'Ajouter à ma routine' : 'Mettre ce geste en pause'}</button><button data-a="close">Fermer</button></div>`;
-  if (!dlg.open) dlg.showModal();
+    <div class="btns">${p ? `<button data-a="go" data-h="g-${p.id}">Lire la page ${esc(p.t)}</button>` : `<button data-a="go" data-h="${g.s}">Voir mes achats</button>`}
+    <button data-a="rule-off" data-id="${id}" data-v="${off ? '' : 1}">${off ? 'Ajouter à ma routine' : 'Mettre ce geste en pause'}</button></div>
+    <div class="foot"><button data-a="close">Fermer</button>${mark}</div>`;
+  if (!dlg.open) { dlg.showModal(); dlg.scrollTop = 0; }
 }
 function setRule(id, patch) {
   const t = L.today() < C.debut ? C.debut : L.today();
@@ -555,6 +561,7 @@ document.addEventListener('click', ev => {
   const { id, h, c, v, n } = b.dataset;
   ({
     tick() { tick(id); }, all() { tickAll(c); }, see() { see(c); }, info() { info(id); },
+    'see-tick'() { dlg.close(); tick(id); }, 'see-num'() { dlg.close(); if (open !== id) $(`.ctl[data-id="${id}"]`)?.click(); },
     num() { if (early(shownDay())) return; open = open === id ? null : id; showList(); if (open) $('.panel').scrollIntoView({ block: 'nearest', behavior: calm() ? 'instant' : 'smooth' }); },
     'num-ok'() { noteNum(); }, 'num-no'() { noteNum(true); },
     day() { date = b.dataset.d && b.dataset.d !== L.today() ? b.dataset.d : null; at = null; go('home'); },

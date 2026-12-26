@@ -79,9 +79,16 @@ svg{display:block}
 .main strong{font-family:Titre,Impact,sans-serif;font-size:30px;line-height:1;white-space:nowrap}.main strong small{font-size:.55em}
 .tick{flex:none;width:34px;height:34px;border-radius:11px;display:grid;place-items:center;box-shadow:inset 0 0 0 2.5px #596078;color:transparent}
 .tick .ico{width:22px;stroke-width:3.4}
-.main[data-a=num] .tick{color:var(--soft);box-shadow:none;background:var(--field)}.main[data-a=num] .tick .ico{width:19px;stroke-width:2.4}
-.row.now{background:var(--b)}.row.now .main>span>span{color:#e4eaff}.row.now .tick{box-shadow:inset 0 0 0 2.5px #fff;color:transparent}.row.now .main[data-a=num] .tick{background:rgb(255 255 255/.2);color:#fff;box-shadow:none}
+.ctl[data-a=num] .tick{color:var(--soft);box-shadow:none;background:var(--field)}.ctl[data-a=num] .tick .ico{width:19px;stroke-width:2.4}
+.row.now{background:var(--b)}.row.now .main>span>span{color:#e4eaff}.row.now .tick{box-shadow:inset 0 0 0 2.5px #fff;color:transparent}.row.now .ctl[data-a=num] .tick{background:rgb(255 255 255/.2);color:#fff;box-shadow:none}
 .row.ok{background:#fff;color:#000}.row.ok .main>span>span{color:#4a5166}.row.ok .tick{background:var(--b);box-shadow:none;color:#fff}
+/* une étape : le texte ouvre l'explication, la case à droite coche */
+#list .row{grid-template-columns:minmax(0,1fr) auto}#list .main{grid-column:auto;padding:0;gap:0;align-items:stretch}#list .main>.th{flex:none}#list .main>span:not(.th){align-self:center;padding:9px 4px 9px 13px}
+.ctl{display:flex;align-items:center;justify-content:center;gap:6px;min-width:66px;padding:0 14px;background:none;border-radius:0;color:inherit}
+.ctl:active{transform:none;background:rgb(255 255 255/.1)}.row.ok .ctl:active{background:#e3e8f5}.ctl:active .tick{transform:scale(.88)}
+.ctl em{font-style:normal;font-weight:700;white-space:nowrap}.ctl .ico{width:18px}
+.ctl strong{font-family:Titre,Impact,sans-serif;font-size:30px;line-height:1;white-space:nowrap}.ctl strong small{font-size:.55em}
+.tip{margin:0 16px 12px;color:var(--soft);font-size:15px}
 .row.pop .tick{animation:pop .42s var(--spring)}
 @keyframes pop{0%{transform:scale(.5)}45%{transform:scale(1.22)}}
 .plainrow{grid-template-columns:1fr}.plainrow .main{padding:0 14px 0 0}.plainrow .main>.th{flex:none;align-self:stretch}.plainrow .main>.ico{width:18px;color:var(--soft)}
@@ -225,9 +232,13 @@ dialog::backdrop{background:rgb(0 0 0/.74)}
 dialog:focus,dialog h2:focus{outline:0}
 dialog h2{font-size:25px}dialog .lead,dialog .soft{margin-top:8px}
 dialog label{display:block;margin:16px 0 8px;color:var(--soft);font-size:15px}
-.geste{margin:-24px -20px 18px;background:var(--ice);display:grid;place-items:center;padding:18px}.geste svg{width:128px;height:128px}
+.geste{margin:-24px -20px 18px;background:var(--ice);display:grid;place-items:center;padding:12px}.geste svg{width:96px;height:96px}
+.expl{display:grid;gap:18px;margin-top:18px}.expl h3{font-size:18px;font-weight:800;margin:0 0 5px}.expl p,.expl li{color:#d5daea;line-height:1.45}
+.expl ol{margin:0;padding-left:24px;display:grid;gap:9px}.expl li::marker{color:var(--bl);font-weight:800}
+.x-e{background:var(--y);border-radius:18px;padding:14px 16px}.x-e :is(h3,p){color:#000}
+.foot{position:sticky;bottom:-20px;margin:18px -20px -20px;padding:12px 20px 20px;background:var(--card);display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:10px}.foot button{min-height:54px}
 fieldset{border:0;padding:0;margin-top:18px}legend{padding:0;color:var(--soft);font-size:15px;margin-bottom:8px}
 .days{display:grid;grid-template-columns:repeat(7,1fr);gap:5px}.days button{padding:0}.days [aria-pressed=true]{background:var(--b)}
-@media(max-width:350px){.big{font-size:30px}.dots button,.seg a{font-size:13px}.poster{height:330px}.th{width:56px}.th svg{width:40px;height:40px}.main{padding-left:10px}.main b{font-size:16px}.reg button{grid-template-columns:48px 1fr 66px;gap:9px}.wide svg:first-child{width:86px;height:80px}.mnav h2{font-size:25px}}
+@media(max-width:350px){.big{font-size:30px}.dots button,.seg a{font-size:13px}.poster{height:330px}.th{width:56px}.th svg{width:40px;height:40px}.main{padding-left:10px}.ctl{min-width:58px;padding:0 11px}.main b{font-size:16px}.reg button{grid-template-columns:48px 1fr 66px;gap:9px}.wide svg:first-child{width:86px;height:80px}.mnav h2{font-size:25px}}
 @media(prefers-reduced-motion:reduce){*,::before,::after{transition:none!important;animation:none!important}}
 @media(prefers-reduced-transparency:reduce){#tabs{background:#0c0d12;-webkit-backdrop-filter:none;backdrop-filter:none}}
